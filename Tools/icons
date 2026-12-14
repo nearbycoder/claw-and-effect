@@ -1,6 +1,12 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-BAKE_ART=1 Tools/check
-cp TestData/Charms.png Assets/Resources/Icons/Charms.png
-cp TestData/CabinetIcon.png Assets/CabinetIcon.png
+if [ "${1:-}" = "--menus" ]; then
+    BAKE_ART=2 Tools/check
+else
+    BAKE_ART=1 Tools/check
+    cp TestData/Charms.png Assets/Resources/Icons/Charms.png
+    cp TestData/CabinetIcon.png Assets/CabinetIcon.png
+fi
+cp TestData/Pins.png Assets/Resources/Icons/Pins.png
+cp TestData/Postcards.png Assets/Resources/Icons/Postcards.png

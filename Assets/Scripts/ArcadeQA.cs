@@ -22,12 +22,18 @@ namespace PlushPanic
             if(int.TryParse(Environment.GetEnvironmentVariable("CLAW_LAYOUT"),out int layouts)){
                 yield return Layouts(layouts);yield break;
             }
+            if(Environment.GetEnvironmentVariable("CLAW_ALBUM")=="1"){
+                autoTesting=true;
+                yield return hud.TestAllStickers();
+                Debug.Log("QA complete");Application.Quit();yield break;
+            }
             var profiles=Environment.GetEnvironmentVariable("CLAW_SIM");
             if(!string.IsNullOrEmpty(profiles)){
                 yield return Simulate(profiles);yield break;
             }
             try{
-                if(Environment.GetEnvironmentVariable("BAKE_ART")=="1")BakePortraits();
+                if(Environment.GetEnvironmentVariable("BAKE_ART")=="1"){BakePortraits();BakeEmblems();}
+                else if(Environment.GetEnvironmentVariable("BAKE_ART")=="2")BakeEmblems();
                 else CheckPlayer();
                 Debug.Log("QA complete");
             }
@@ -69,6 +75,7 @@ namespace PlushPanic
             Open(Panel.Album);Capture("album",1440,810);TestAlbum();
             Open(Panel.Map);Capture("map",1440,810);
             Open(Panel.Settings);Capture("pause",1440,810);
+            Open(Panel.Confirm);Capture("confirm",1440,810);
             Open(Panel.Help);Capture("help",1440,810);
             Open(Panel.None);
             State.grade=6;gripSize=currentSize=State.VisualSpan;
@@ -83,7 +90,7 @@ namespace PlushPanic
                 State.NextOrder();LoadCabinet(false);Steps(158);
                 Capture("room"+i,1280,720);
             }
-            Open(Panel.Finale);Capture("finale",1440,810);TestPhysics();
+            Open(Panel.Finale);Capture("finale",1440,810);TestPhysics();TestInterface();
             for(int i=0;i<Catalog.Rooms;i++)Capture("sheet"+(i+1),2112,1296,i);
         }
         void Capture(string name,int w,int h,int poster=-1)
@@ -98,6 +105,7 @@ namespace PlushPanic
             if(poster>=0)hud.Poster(poster);
             Canvas.ForceUpdateCanvases();
             camera.Render();
+            if(poster<0)hud.CheckLabels(name);
             RenderTexture.active=rt;
             var im=new Texture2D(w,h,TextureFormat.RGB24,false);
             im.ReadPixels(new Rect(0,0,w,h),0,0);im.Apply();

@@ -16,6 +16,7 @@ release=build/"Release"
 release.mkdir(exist_ok=True)
 prefix="Claw-And-Effect-"
 licenses=root/"Assets/Resources/Fonts/OFL.txt"
+title_license=licenses.parent/"Lilita/OFL.txt"
 files=[]
 def target(name):
     path=release/(prefix+name)
@@ -61,10 +62,12 @@ with zipfile.ZipFile(target("Windows.zip"),"w",compression=zipfile.ZIP_DEFLATED,
     for item in sorted(windows.rglob("*")):
         if keep(item): out.write(item, "Claw and Effect/"+str(item.relative_to(windows)))
     out.write(licenses,"Claw and Effect/OFL.txt")
+    out.write(title_license,"Claw and Effect/OFL-Lilita.txt")
 with tarfile.open(target("Linux.tar.gz"),"w:gz",compresslevel=6,format=tarfile.GNU_FORMAT) as out:
     for item in sorted(linux.rglob("*")):
         if keep(item): out.add(item,"ClawAndEffect/"+str(item.relative_to(linux)),filter=normal_name)
     out.add(licenses,"ClawAndEffect/OFL.txt",filter=normal_name)
+    out.add(title_license,"ClawAndEffect/OFL-Lilita.txt",filter=normal_name)
 with tempfile.TemporaryDirectory(dir=build) as stage:
     stage=Path(stage)
     app=stage/mac.name

@@ -46,6 +46,19 @@ for filename in ("arcade.css", "arcade.js", "index.html", "manifest.webmanifest"
 for filename in ("NunitoBlack.ttf", "NunitoBold.ttf", "OFL.txt"):
     copy(ROOT/"Assets/Resources/Fonts"/filename, filename)
 
+copy(ROOT/"Assets/Resources/Fonts/Lilita/LilitaOne.ttf","LilitaOne.ttf")
+copy(ROOT/"Assets/Resources/Fonts/Lilita/OFL.txt","OFL-Lilita.txt")
+# Share a lower resolution sprite sheet with the small web navigation and dialogs.
+for filename, size in (("Pins.png",768),("Postcards.png",960)):
+    artwork=ROOT/"Assets/Resources/Icons"/filename
+    binary=shutil.which("sips")
+    if binary:
+        resize=[binary,"-Z",str(size),str(artwork),"--out",str(dist/filename)]
+    else:
+        resize=["magick",str(artwork),"-resize",str(size),str(dist/filename)]
+    subprocess.run(resize,check=True,stdout=subprocess.DEVNULL)
+    owned.add(filename)
+
 for size in (192, 512):
     icon="icon-"+str(size)+".png"
     binary=shutil.which("sips")

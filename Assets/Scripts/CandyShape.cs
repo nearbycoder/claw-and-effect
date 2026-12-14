@@ -9,13 +9,14 @@ namespace PlushPanic
     public sealed class CandyShape:MaskableGraphic
     {
         public float radius=32,style;
+        public Color secondary=Color.white;
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();var r=rectTransform.rect;
             float x=r.width*.5f,y=r.height*.5f;
             var data=new Vector4(x,y,Mathf.Min(radius,Mathf.Min(x,y)),style);
             float pad=style>0?13f:1.5f;
-            var v=UIVertex.simpleVert;v.color=color;v.uv1=data;
+            var v=UIVertex.simpleVert;v.color=color;v.uv1=data;v.uv2=(Vector4)secondary;
             for(int i=0;i<4;i++)
             {
                 float dx=(i==1||i==2?1:-1)*(x+pad),dy=(i>=2?1:-1)*(y+pad);
@@ -28,7 +29,7 @@ namespace PlushPanic
 
     // A compact retained UI, in design units. The panel is fitted to the safe area
     // rather than stretching text, icons or hit boxes on ultrawide devices.
-    public abstract class CandyCanvas:IDisposable
+    public abstract partial class CandyCanvas:IDisposable
     {
         protected const string Ink="214944", Sub="5c7469", Pine="13514f", Milk="fff3ce",
             Snow="fff8df", Coral="fd6954",Berry="dc4a47",Lemon="ffcc4a", Foam="e7f6e6", Mint="2da89b",
@@ -62,10 +63,11 @@ namespace PlushPanic
             root.SetParent(game.transform,false);
             canvas=go.GetComponent<Canvas>();canvas.renderMode=RenderMode.ScreenSpaceCamera;
             canvas.worldCamera=game.Lens;canvas.planeDistance=.67f;canvas.sortingOrder=50;
-            canvas.additionalShaderChannels=AdditionalCanvasShaderChannels.TexCoord1;
+            canvas.additionalShaderChannels=AdditionalCanvasShaderChannels.TexCoord1|AdditionalCanvasShaderChannels.TexCoord2;
             black=Resources.Load<Font>("Fonts/NunitoBlack");bold=Resources.Load<Font>("Fonts/NunitoBold");
             icons=Resources.Load<Texture2D>("Icons/Charms");
             surface=new Material(Resources.Load<Shader>("Shaders/Candy"));
+            LoadPins();
         }
         protected bool SizeChanged()
         {
@@ -96,7 +98,7 @@ namespace PlushPanic
         {
             taps.RemoveAll(t=>t.panel);
             if(paper){paper.gameObject.SetActive(false);UnityEngine.Object.Destroy(paper.gameObject);}
-            selected=null;
+            ResetButtons();
         }
         protected RectTransform Box(RectTransform parent,string name,float x,float y,float width,float height)
         {
@@ -113,10 +115,18 @@ namespace PlushPanic
             var g=r.gameObject.AddComponent<CandyShape>();g.radius=radius;g.style=style;
             g.material=surface;g.raycastTarget=false;g.color=Hex(hex,alpha);return g;
         }
+        // Rasterize smaller labels at twice the display resolution. Keep the
+        // center in design coordinates so rotation and the safe-area fit still agree.
+        protected int TextScale=>canvas.scaleFactor<1.32f?2:1;
         protected Text Type(RectTransform parent,string copy,float x,float y,float w,float h,int size,string hex=Ink,
                             TextAnchor align=TextAnchor.MiddleCenter,bool heavy=true,bool raised=false)
         {
             var r=Box(parent,"Label",x,y,w,h);
+            int density=TextScale;
+            if(density>1){
+                r.sizeDelta*=density;r.localScale=Vector3.one/density;
+                size*=density;
+            }
             var txt=r.gameObject.AddComponent<Text>();txt.raycastTarget=false;
             txt.font=heavy?black:bold;txt.fontSize=size;txt.supportRichText=false;
             txt.resizeTextForBestFit=true;txt.resizeTextMinSize=Mathf.Max(10,(int)(size*.59f));
@@ -125,7 +135,7 @@ namespace PlushPanic
             txt.color=Hex(hex);txt.text=copy;
             if(raised){
                 var shadow=r.gameObject.AddComponent<Shadow>();
-                shadow.effectColor=Hex("44261c",.61f);shadow.effectDistance=new Vector2(0,-Mathf.Max(1.4f,size*.054f));
+                shadow.effectColor=Hex("44261c",.61f);shadow.effectDistance=new Vector2(0,-Mathf.Max(1.4f*density,size*.054f));
             }
             return txt;
         }
@@ -141,34 +151,63 @@ namespace PlushPanic
             target.uvRect=new Rect(index%Catalog.Columns*w,1-(index/Catalog.Columns+1)*h,w,h);
         }
         protected void Tap(RectTransform where,Action a)=>taps.Add(new Target{area=where,action=a,panel=building});
-        protected RectTransform Button(RectTransform parent,string text,float x,float y,float w,float h,string col,Action a,
-                            int size=28,bool framed=false,string ink=Snow)
-        {
-            var r=ShapeAt(parent,x,y,w,h,col,h*.5f,framed?1:2).rectTransform;
-            if(text!=null)Type(r,text,9,0,w-18,h-1,size,ink,TextAnchor.MiddleCenter,true,true);
-            if(a!=null)Tap(r,a);
-            return r;
-        }
-        public bool Press(Vector2 screen)
+        Target UnderPointer(Vector2 screen)
         {
             for(int i=taps.Count-1;i>=0;i--){
                 var t=taps[i];
                 if(t.panel==game.InPlay||!t.area||!t.area.gameObject.activeInHierarchy)continue;
-                if(!RectTransformUtility.RectangleContainsScreenPoint(t.area,screen,game.Lens))continue;
-                if(selected)selected.localScale=Vector3.one;
-                selected=t.area;press=.145f;
-                t.action();return true;
+                if(RectTransformUtility.RectangleContainsScreenPoint(t.area,screen,game.Lens))return t;
             }
-            return !game.InPlay;
+            return default;
+        }
+        RectTransform hot;
+        float warmth;
+        Vector2 previousPoint;
+        bool dirtyPointer=true;
+        void ResetButtons()
+        {
+            if(selected)selected.localScale=Vector3.one;
+            if(hot)hot.localScale=Vector3.one;
+            selected=hot=null;
+            press=warmth=0;dirtyPointer=true;
+        }
+        public bool Press(Vector2 screen)
+        {
+            var t=UnderPointer(screen);
+            if(!t.area)return !game.InPlay;
+            if(t.action==null)return true;
+            ResetButtons();
+            if(!state.steady){selected=t.area;press=.145f;}
+            t.action();return true;
         }
         protected void ButtonTween(float dt)
         {
             if(selected){
                 press=Mathf.Max(0,press-dt);
                 selected.localScale=Vector3.one*(1-.074f*Mathf.Sin(press/.145f*Mathf.PI));
-                if(press<=0)selected=null;
+                if(press<=0){selected=null;dirtyPointer=true;}
+                return;
+            }
+            if(!Input.mousePresent||Input.touchCount>0||state.steady||dt==0)return;
+            Vector2 point=Input.mousePosition;
+            if(dirtyPointer||point!=previousPoint){
+                var t=UnderPointer(point);
+                var next=t.action!=null&&t.area.sizeDelta.x<=1000?t.area:null;
+                if(hot!=next){
+                    if(hot)hot.localScale=Vector3.one;
+                    hot=next;warmth=0;
+                }
+                previousPoint=point;dirtyPointer=false;
+            }
+            if(hot&&warmth<1){
+                warmth=Mathf.Min(1,warmth+dt*10);
+                float lift=Mathf.Min(.042f,9f/hot.sizeDelta.x);
+                hot.localScale=Vector3.one*(1+lift*Mathf.SmoothStep(0,1,warmth));
             }
         }
-        public void Dispose()=>UnityEngine.Object.Destroy(surface);
+        public void Dispose()
+        {
+            UnityEngine.Object.Destroy(surface);UnityEngine.Object.Destroy(trims);UnityEngine.Object.Destroy(transfer);
+        }
     }
 }

@@ -444,5 +444,6 @@ if __name__=='__main__':
     exec(compile(open(os.path.join(ROOT,"Art","toys","catalog.py")).read(),"catalog.py","exec"),globals())
     order=assemble()
     exec(compile(open(os.path.join(ROOT,"Art","decor.py")).read(),"decor.py","exec"),globals())
+    exec(compile(open(os.path.join(ROOT,"Art","interface.py")).read(),"interface.py","exec"),globals())
     assets={key:assets[key] for key in order+[k for k in assets if k not in order]}
     export()

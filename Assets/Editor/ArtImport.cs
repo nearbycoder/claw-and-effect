@@ -5,10 +5,10 @@ public sealed class ArtImport:AssetPostprocessor
 {
     void OnPreprocessTexture()
     {
-        if(assetPath!="Assets/Resources/Icons/Charms.png" && assetPath!="Assets/CabinetIcon.png")return;
+        if(!assetPath.StartsWith("Assets/Resources/Icons/") && assetPath!="Assets/CabinetIcon.png")return;
         var t=(TextureImporter)assetImporter;
         t.textureType=TextureImporterType.Default;
-        t.alphaIsTransparency=assetPath.EndsWith("Charms.png");
+        t.alphaIsTransparency=assetPath.StartsWith("Assets/Resources/Icons/");
         t.mipmapEnabled=t.alphaIsTransparency;
         t.wrapMode=TextureWrapMode.Clamp;
         t.textureCompression=TextureImporterCompression.Uncompressed;

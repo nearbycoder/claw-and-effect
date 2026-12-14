@@ -115,6 +115,12 @@ namespace PlushPanic
                 Check(countMoving>=8,"rush bounced the toys in "+Catalog.RoomsList[room]);
                 if(room==4)Capture("moon",1440,810);
                 Steps(249);
+                // A late chute catch or a toy knocked over the rim starts another
+                // feed. Keep the pile at capacity throughout that final delivery.
+                for(int j=0;j<120&&!bed.Still;j++){
+                    Check(bed.Live==PrizeBed.Capacity,"rush refill count in "+room);
+                    Steps(1);
+                }
                 Check(bed.Live==PrizeBed.Capacity&&bed.Still,"rush restocked room "+room);
             }
             CheckCollector();
