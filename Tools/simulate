@@ -1,0 +1,25 @@
+#!/bin/bash
+# Run local, accelerated playtests of the real physics and economy.
+set -eu
+cd "$(dirname "$0")/.."
+if [ "${1:-}" != "--run" ]; then
+    CLAW_QA=1 Tools/unity StandaloneOSX Mac
+else
+    shift
+fi
+if [ "$#" -eq 0 ]; then set -- active-516 casual-621 expert-76; fi
+for profile in "$@"; do
+    where="$PWD/TestData/$profile"
+    mkdir -p "$where"
+    CLAW_OUTPUT="$where" CLAW_SIM="$profile" "${CLAW_PLAYER:-Builds/Tests/Mac/Claw & Effect.app}/Contents/MacOS/Claw _ Effect" \
+        -batchmode -force-metal -screen-fullscreen 0 -screen-width 480 -screen-height 270 \
+        -logFile "$where/Player.log" > "$where/Console.log" 2>&1 &
+    jobsToWait="${jobsToWait:-} $!"
+done
+failure=0
+for pid in $jobsToWait; do wait "$pid" || failure=1; done
+for profile in "$@"; do
+    grep -q 'QA complete' "TestData/$profile/Player.log" || failure=1
+    tail -1 "TestData/$profile/balance.csv"
+done
+exit "$failure"

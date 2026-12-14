@@ -1,0 +1,51 @@
+# Signature toys from sculpt.py and families.py. Each cabinet starts with a run of six sizes.
+signatures=[
+    [
+        ('duck', 'Puddle Duck', 0, 'Washed up in the coin return. Still squeaks.'),
+        ('cloud', 'Nimbus', 1, 'Keeps a tiny rain shower in each sock.'),
+        ('carrot', 'Carrot Top', 2, 'Always takes root in the worst possible spot.'),
+        ('frog', 'Berry Frog', 3, 'Still believes that strawberries grow on frogs.'),
+        ('capy', 'Capy Nap', 4, 'The duck does all the thinking.'),
+        ('bunny', 'Jumbo Bun', 5, 'A very small rabbit in a very large pair of slippers.'),
+    ],
+    [
+        ('macaron', 'Macaroonie', 0, 'Two pink cushions and a secret in the middle.'),
+        ('cupcake', 'Cupcake Pop', 1, 'The cherry doubles as a doorbell.'),
+        ('donut', 'Doughnut Cat', 2, 'Likes to sleep around warm coffee cups.'),
+        ('pudding', 'Custard Cub', 3, 'Gets the hiccups whenever the fridge opens.'),
+        ('cake', 'Cake Turtle', 4, 'Reached the birthday party three days late.'),
+        ('pancakes', 'Flapjack Bear', 5, 'Counts as breakfast in six time zones.'),
+    ],
+    [
+        ('jelly', 'Jelly Bean', 0, 'Glows a little whenever someone says hello.'),
+        ('puffer', 'Sir Puffs', 1, 'Full of air and extremely specific opinions.'),
+        ('crab', 'Pinchy', 2, 'Claps for the claw on every single catch.'),
+        ('octo', 'Octavia', 3, 'Has never lost a thumb war.'),
+        ('seal', 'Captain Seal', 4, 'Promoted after rescuing a rubber duck from a bath.'),
+        ('whale', 'Blueberry', 5, 'Sings in a key only submarines can hear.'),
+    ],
+    [
+        ('acorn', 'Oakley', 0, 'A future forest with a very nice hat.'),
+        ('mushroom', 'Button Cap', 1, 'Gets mistaken for an umbrella on rainy days.'),
+        ('hedgie', 'Hedge Puff', 2, 'All the spikes are made of cinnamon buns.'),
+        ('fox', 'Fennel Fox', 3, 'Knitted that scarf during the loading screen.'),
+        ('snail', 'Snail Cottage', 4, 'Takes the whole house out for a walk.'),
+        ('stag', 'Clover Stag', 5, 'Grows a new set of coat hooks every spring.'),
+    ],
+    [
+        ('spark', 'Little Dipper', 0, 'A fallen star with no intention of going back.'),
+        ('saturn', 'Ring Pop', 1, 'Its rings are only slightly too big.'),
+        ('saucer', 'Saucer Scout', 2, 'Has come to Earth to study the claw.'),
+        ('penguin', 'Orbit Penguin', 3, 'Flight school forgot to specify the altitude.'),
+        ('astrocat', 'Astro Cat', 4, 'Took one small step and knocked over a satellite.'),
+        ('cosmo', 'Cosmo Drake', 5, 'Sleeps on the warm side of the moon.'),
+    ],
+    [
+        ('royalduck', 'Duke Duck', 0, 'Knighted for outstanding service to bathtime.'),
+        ('piglet', 'Winglet', 1, 'A convincing answer to a very old question.'),
+        ('popcorn', 'Popcorn Bun', 2, 'One ear pops up just before the credits.'),
+        ('balloon', 'Bear Balloon', 3, "Has a bird's-eye view of the prize chute."),
+        ('unicorn', 'Moonbow', 4, 'Leaves a trail of extremely tiny rainbows.'),
+        ('king', 'King Capy', 5, 'The entire parade is taking place during his nap.'),
+    ],
+]

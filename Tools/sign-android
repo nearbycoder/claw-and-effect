@@ -1,0 +1,26 @@
+#!/bin/bash
+# Sign a release APK with a per-publisher key. Keep the directory private,
+# outside the source tree. Every update must use the same certificate.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")/.."
+editor="${ANDROID_PLAYER:-/Applications/Unity/Hub/Editor/6000.3.29f1/PlaybackEngines/AndroidPlayer}"
+export JAVA_HOME="${JAVA_HOME:-$editor/OpenJDK}"
+sdk="${ANDROID_HOME:-$editor/SDK}"
+bin="$sdk/build-tools/${BUILD_TOOLS:-36.0.0}"
+vault="${CLAW_ANDROID_KEYS:-$HOME/.local/share/nearbycoder/claw-and-effect/android}"
+mkdir -p "$vault" Builds/Release
+store="$vault/upload.p12"
+pass="$vault/upload.pass"
+if [ ! -f "$store" ]; then
+  if [ -f "$pass" ]; then echo "Existing pass file, missing certificate. Restore the signing directory."; exit 1; fi
+  openssl rand -hex 36 > "$pass"
+  "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$store" -storetype PKCS12 -alias claw \
+    -keyalg RSA -keysize 3072 -validity 10958 -dname "CN=Nearby Coder, OU=Claw and Effect" \
+    -storepass:file "$pass" -keypass:file "$pass"
+fi
+apk=Builds/Release/Claw-And-Effect-Android.apk
+"$bin/apksigner" sign --ks "$store" --ks-key-alias claw --ks-pass "file:$pass" \
+  --out "$apk" Builds/Android/ClawAndEffect.apk
+"$bin/apksigner" verify --verbose "$apk" | head -10
+"$bin/zipalign" -c -P 16 4 "$apk"

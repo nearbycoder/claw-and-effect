@@ -1,0 +1,14 @@
+*.cs text eol=lf
+*.shader text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.unity text eol=lf
+*.meta text eol=lf
+*.png binary
+*.ttf binary
+*.blend binary
+*.ogg binary
+*.wav binary
+*.bytes binary
+Tools/* text eol=lf

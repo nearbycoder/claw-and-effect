@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Package the signed Android build and release players on macOS."""
+from pathlib import Path
+from hashlib import sha256
+import os
+import plistlib
+import shutil
+import subprocess
+import tarfile
+import tempfile
+import zipfile
+
+root=Path(__file__).resolve().parents[1]
+build=root/"Builds"
+release=build/"Release"
+release.mkdir(exist_ok=True)
+prefix="Claw-And-Effect-"
+licenses=root/"Assets/Resources/Fonts/OFL.txt"
+files=[]
+def target(name):
+    path=release/(prefix+name)
+    files.append(path)
+    return path
+
+def run(*args):
+    subprocess.run([str(x) for x in args], check=True)
+
+def clean(player):
+    if not player.is_file() or player.stat().st_size<1000:
+        raise RuntimeError("Missing player "+str(player))
+    for library in player.parent.rglob("Assembly-CSharp.dll"):
+        if b"CheckPlayer" in library.read_bytes():
+            raise RuntimeError("Test player in release output")
+    for f in player.parent.rglob("*"):
+        if f.name.endswith((".p12",".jks",".keystore",".mobileprovision",".pass")) or "DoNotShip" in f.name:
+            raise RuntimeError("Unexpected file in player output: "+str(f))
+
+def zip_bundle(parent,out):
+    run("/usr/bin/ditto","--norsrc","--noextattr","--noqtn","-c","-k","--keepParent",parent,out)
+
+def normal_name(info):
+    info.uid=info.gid=0
+    info.uname=info.gname=""
+    return info
+
+def keep(f):
+    return f.is_file() and f.name != ".DS_Store" and not f.name.startswith("._")
+
+android=target("Android.apk")
+if not android.is_file(): raise RuntimeError("Run Tools/sign-android first")
+windows=build/"Windows"
+linux=build/"Linux"
+mac=build/"Mac/Claw & Effect.app"
+sim=build/"DerivedSimulator/Build/Products/Release-iphonesimulator/ClawEffect.app"
+device=build/"DerivediOS/Build/Products/Release-iphoneos/ClawEffect.app"
+for f in (windows/"Claw & Effect.exe",linux/"ClawAndEffect.x86_64",mac/"Contents/MacOS/Claw _ Effect",
+          mac/"Contents/Resources/Data/Managed/Assembly-CSharp.dll",sim/"ClawEffect",device/"ClawEffect"):
+    clean(f)
+if not os.access(linux/"ClawAndEffect.x86_64",os.X_OK): raise RuntimeError("Linux player is not executable")
+with zipfile.ZipFile(target("Windows.zip"),"w",compression=zipfile.ZIP_DEFLATED,compresslevel=6) as out:
+    for item in sorted(windows.rglob("*")):
+        if keep(item): out.write(item, "Claw and Effect/"+str(item.relative_to(windows)))
+    out.write(licenses,"Claw and Effect/OFL.txt")
+with tarfile.open(target("Linux.tar.gz"),"w:gz",compresslevel=6,format=tarfile.GNU_FORMAT) as out:
+    for item in sorted(linux.rglob("*")):
+        if keep(item): out.add(item,"ClawAndEffect/"+str(item.relative_to(linux)),filter=normal_name)
+    out.add(licenses,"ClawAndEffect/OFL.txt",filter=normal_name)
+with tempfile.TemporaryDirectory(dir=build) as stage:
+    stage=Path(stage)
+    app=stage/mac.name
+    shutil.copytree(mac,app,symlinks=True)
+    plist=app/"Contents/Info.plist"
+    info=plistlib.loads(plist.read_bytes())
+    info["CFBundleDisplayName"]=info["CFBundleName"]="Claw & Effect"
+    plist.write_bytes(plistlib.dumps(info))
+    # Use a local signature for direct distribution. Never use a developer's
+    # Apple identity or submit to Apple's services implicitly.
+    run("/usr/bin/codesign","--force","--sign","-",app)
+    run("/usr/bin/codesign","--verify","--deep","--strict",app)
+    zip_bundle(app,target("macOS.zip"))
+    shutil.copytree(device,stage/"Payload"/device.name,symlinks=True)
+    zip_bundle(stage/"Payload",target("iOS-unsigned.ipa"))
+    zip_bundle(sim,target("iOS-Simulator.zip"))
+
+hashes=[]
+for path in sorted(files):
+    if path.stat().st_size < 20*1024*1024: raise RuntimeError(str(path)+" looks too small")
+    if path.name.endswith(".tar.gz"):
+        with tarfile.open(path,"r:gz") as t:
+            assert t.getmember("ClawAndEffect/ClawAndEffect.x86_64").mode & 0o111
+    else:
+        with zipfile.ZipFile(path) as z:
+            assert z.testzip() is None
+            if path.suffix==".ipa":
+                assert "Payload/ClawEffect.app/ClawEffect" in z.namelist()
+                assert "Payload/ClawEffect.app/Frameworks/UnityFramework.framework/UnityFramework" in z.namelist()
+            if path.suffix==".apk":
+                assert all("lib/"+arch+"/libil2cpp.so" in z.namelist() for arch in ("arm64-v8a","armeabi-v7a"))
+    hashes.append(sha256(path.read_bytes()).hexdigest()+"  "+path.name)
+    print(f"{path.name}  {path.stat().st_size/2**20:.1f} MiB")
+(release/"SHA256SUMS").write_text("\n".join(hashes)+"\n")

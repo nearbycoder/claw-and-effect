@@ -1,0 +1,11 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+export CLAW_QA=1
+export CLAW_OUTPUT="$PWD/TestData"
+mkdir -p TestData
+if [ "${1:-}" != "--run" ]; then Tools/unity StandaloneOSX Mac; fi
+mac="Builds/Tests/Mac/Claw & Effect.app/Contents/MacOS/Claw _ Effect"
+"$mac" -batchmode -force-metal -screen-fullscreen 0 -screen-width 1440 -screen-height 810 -logFile "$PWD/Logs/Player.log" > Logs/PlayerConsole.log
+grep -E 'QA|Exception|Error|error' Logs/Player.log | head -30
+grep -q "QA complete" Logs/Player.log

@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""Package the static GitHub Pages edition, including opt-in offline play."""
+from pathlib import Path
+from hashlib import sha256
+import shutil
+import gzip
+import json
+import re
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+source = ROOT / "Site"
+web = ROOT / "Builds" / "Web"
+dist = ROOT / "Builds" / "Pages"
+dist.mkdir(exist_ok=True, parents=True)
+version = re.search(r'productVersion:\s*"([^"]+)"', (web / "index.html").read_text())[1]
+prefix = "nearbycoder-claw-and-effect-"
+config = {"version":version, "prefix":prefix}
+owned = set()
+
+def copy(path, dest):
+    (dist/dest).parent.mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(path,dist/dest)
+    owned.add(dest)
+
+def text(name, data):
+    (dist/name).write_text(data, encoding="utf8")
+    owned.add(name)
+
+for field, suffix in (("frameworkUrl","framework.js.unityweb"), ("loaderUrl","loader.js"),
+                      ("dataUrl","data.unityweb"), ("codeUrl","wasm.unityweb")):
+    original = web/"Build"/("Web."+suffix)
+    content = original.read_bytes()
+    if suffix.endswith(".unityweb"):
+        plain = gzip.decompress(content)
+        if field == "codeUrl":
+            assert plain.startswith(b"\0asm")
+        if field == "dataUrl":
+            assert plain.startswith(b"UnityWebData")
+    digest=sha256(content).hexdigest()[:14]
+    config[field] = "Build/"+digest+"/"+original.name
+    copy(original,config[field])
+
+for filename in ("arcade.css", "arcade.js", "index.html", "manifest.webmanifest"):
+    copy(source/filename, filename)
+for filename in ("NunitoBlack.ttf", "NunitoBold.ttf", "OFL.txt"):
+    copy(ROOT/"Assets/Resources/Fonts"/filename, filename)
+
+for size in (192, 512):
+    icon="icon-"+str(size)+".png"
+    binary=shutil.which("sips")
+    if binary:
+        resize=[binary,"-Z",str(size),str(ROOT/"Assets/CabinetIcon.png"),"--out",str(dist/icon)]
+    else:
+        resize=["magick",str(ROOT/"Assets/CabinetIcon.png"),"-resize",str(size),str(dist/icon)]
+    subprocess.run(resize,check=True,stdout=subprocess.DEVNULL)
+    owned.add(icon)
+
+config["size"]=round(sum((dist/k).stat().st_size for k in owned)/1_000_000)
+text("release.js","window.clawRelease = "+json.dumps(config,indent=2)+";\n")
+worker = (source / "sw.js").read_text()
+revision=sha256(worker.encode())
+for filename in sorted(owned):
+    revision.update(filename.encode())
+    revision.update((dist/filename).read_bytes())
+text("sw.js",f"const PREFIX = {json.dumps(prefix)}, CACHE = PREFIX + '{revision.hexdigest()[:16]}';\n"+
+     "const FILES = "+json.dumps(sorted(owned))+";\n"+worker)
+text(".nojekyll","")
+inventory=ROOT/"Builds"/"pages-files.json"
+if inventory.exists():
+    for name in set(json.loads(inventory.read_text()))-owned:
+        f=(dist/name).resolve()
+        if f.is_file() and dist.resolve() in f.parents:
+            f.unlink()
+inventory.write_text(json.dumps(sorted(owned),indent=2))
+print(f"Claw & Effect {version} for Pages. {len(owned)} files, {config['size']} MB.")

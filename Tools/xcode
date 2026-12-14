@@ -1,0 +1,16 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+dest=${1:-Simulator}
+case "$dest" in
+  Simulator) platform="iOS Simulator"; sdk=iphonesimulator;;
+  iOS) platform="iOS"; sdk=iphoneos;;
+  *) echo 'Usage: Tools/xcode Simulator|iOS'; exit 2;;
+esac
+mkdir -p Logs
+log="Logs/Xcode$dest.log"
+xcodebuild -project "Builds/$dest/Unity-iPhone.xcodeproj" -scheme Unity-iPhone -configuration Release \
+  -sdk "$sdk" -destination "generic/platform=$platform" -derivedDataPath "$PWD/Builds/Derived$dest" \
+  -jobs 8 ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+  COMPILER_INDEX_STORE_ENABLE=NO ENABLE_DEBUG_DYLIB=NO build > "$log" 2>&1 || { grep -E -i 'error:|\*\* BUILD| failed ' "$log" |tail -24|cut -c1-220; exit 1; }
+tail -3 "$log"

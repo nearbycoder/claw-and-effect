@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+BAKE_ART=1 Tools/check
+cp TestData/Charms.png Assets/Resources/Icons/Charms.png
+cp TestData/CabinetIcon.png Assets/CabinetIcon.png

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#103d40">
+  <meta name="description" content="Aim a tiny claw, rescue 300 plush toys and send a capybara flying. Play this free 3D arcade game by Nearby Coder.">
+  <title>Claw &amp; Effect — Nearby Coder</title>
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="NunitoBlack.ttf" as="font" crossorigin>
+  <link rel="stylesheet" href="arcade.css">
+  <script src="release.js" defer></script>
+  <script src="arcade.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img width="42" height="42" src="icon-192.png" alt=""><h1>Claw <em>&amp;</em> Effect</h1></div>
+    <nav aria-label="Game options">
+      <button data-open="guide" aria-label="How to play" title="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="M8.8 9a3.25 3.25 0 116 1.9C14 12.2 12 12 12 14M12 17h.01"/></svg>
+        <span>How to play</span>
+      </button>
+      <button data-open="downloads" class="download" aria-label="Download the game" title="Download the game">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v3q0 3 3 3h12q3 0 3-3v-3"/></svg>
+        <span>Download</span>
+      </button>
+      <a href="https://github.com/nearbycoder/claw-and-effect" target="_blank" rel="noopener" title="Source on GitHub" aria-label="Source on GitHub" class="github">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 20.8v-3c-3.8 1.1-4.4-2-5.2-2.4M15.5 21v-3.3c0-1.2-.3-1.7-.9-2.3 3.7-.5 6-2.2 6-6.2 0-1.5-.5-2.6-1.4-3.6.4-1 .3-2.5-.1-3.3-1.5 0-3 1-4 1.5a14 14 0 00-6.2 0C7.7 3 6.2 2.3 4.9 2.3c-.5 1.3-.5 2.4-.1 3.3a5.5 5.5 0 00-1.5 3.6c0 3.9 2.3 5.7 6.1 6.2-.6.6-.8 1.2-.8 2.3"/></svg>
+      </a>
+      <button id="full" title="Full screen" aria-label="Full screen" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></svg></button>
+    </nav>
+  </header>
+  <main id="machine">
+    <canvas tabindex="0" id="game" width="1440" height="810" aria-label="Claw and Effect. Aim with WASD or the arrow keys. Space drops and squeezes. Press H for help."></canvas>
+    <button id="leave" title="Exit full screen" aria-label="Exit full screen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h6V3m6 0v6h6m0 6h-6v6m-6 0v-6H3"/></svg>
+    </button>
+    <div id="curtain">
+      <div class="welcome">
+        <img src="icon-512.png" alt="A sleepy capybara with a duck on its head">
+        <h2>Claw <em>&amp;</em> Effect</h2>
+        <p id="status" role="status">Filling the prize bin…</p>
+        <progress value="0" max="1" aria-label="Loading the game"></progress>
+        <button id="retry" hidden>Try again</button>
+      </div>
+    </div>
+    <noscript>This game needs JavaScript. <a href="https://github.com/nearbycoder/claw-and-effect/releases/latest">Get a downloadable edition</a>.</noscript>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <button class="close" aria-label="Close help" autofocus>×</button>
+    <h2 id="guide-title">How to play</h2>
+    <p>Start with the tiny yellow duck. The pink bunny takes a level 9 claw.</p>
+    <ol>
+      <li><strong>Aim and drop.</strong> Tap a toy or drag across the pile. Use <kbd>WASD</kbd> or the arrow keys for fine adjustments. Press <kbd>Space</kbd> or tap Drop.</li>
+      <li><strong>Squeeze!</strong> Press again as the marker crosses the gold band to save a wobbly catch and earn bonus coins. Big toys get a free nudge.</li>
+      <li><strong>Grow.</strong> Sell your haul in the bag, or trade it for powers. At zero tokens, tap Refill for four free plays.</li>
+      <li><strong>Collect.</strong> Stamp 18 different toys and the giant among them to open each new cabinet. Tap a missing album entry to request a refill. Find all 300 for a golden claw.</li>
+    </ol>
+    <p class="keys"><kbd>B</kbd> Shop <kbd>Tab</kbd> Album <kbd>M</kbd> Map <kbd>C</kbd> View <kbd>Q E</kbd> Orbit <kbd>P</kbd> Pause</p>
+    <p class="aside">The gear menu has grip assist and reduced motion. Progress saves in this browser.</p>
+    <button class="primary close-dialog">Back to the claw</button>
+  </dialog>
+  <dialog id="downloads" aria-labelledby="downloads-title">
+    <button class="close" aria-label="Close downloads" autofocus>×</button>
+    <h2 id="downloads-title">Take it with you</h2>
+    <p>Free to play on every platform. Each installation has its own save.</p>
+    <div class="platforms">
+      <a data-file="Windows.zip">Windows<small>64-bit · ZIP</small></a>
+      <a data-file="macOS.zip">macOS<small>Apple silicon &amp; Intel · ZIP</small><small>Unnotarized</small></a>
+      <a data-file="Linux.tar.gz">Linux<small>64-bit · TAR.GZ</small></a>
+      <a data-file="Android.apk">Android<small>Android 8+ · Signed APK</small></a>
+    </div>
+    <h3>iPhone &amp; iPad</h3>
+    <p>Open this game in Safari. Use Share and choose Add to Home Screen to play it like an app.</p>
+    <div id="offline" hidden>
+      <button id="cache-game">Save for offline play</button>
+      <small id="offline-status" role="status"></small>
+    </div>
+    <details><summary>Native iOS builds for developers</summary>
+      <p>The <a data-file="iOS-unsigned.ipa">unsigned IPA</a> requires your own Apple signing and provisioning. The <a data-file="iOS-Simulator.zip">simulator build</a> runs on an Apple silicon Mac with Xcode.</p>
+    </details>
+    <footer><a href="https://github.com/nearbycoder/claw-and-effect/releases/latest" target="_blank" rel="noopener">Release notes &amp; checksums</a>
+      <a href="https://github.com/nearbycoder/claw-and-effect" target="_blank" rel="noopener">GitHub</a>
+      <a href="OFL.txt" target="_blank" rel="noopener">Font license</a></footer>
+  </dialog>
+</body>
+</html>
