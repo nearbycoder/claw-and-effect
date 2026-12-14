@@ -1,5 +1,5 @@
-const PREFIX = "nearbycoder-claw-and-effect-", CACHE = PREFIX + 'e63f2678312f15f4';
-const FILES = ["Build/4d60d78ca3e0fb/Web.framework.js.unityweb", "Build/5ffd252a84703c/Web.data.unityweb", "Build/8168dfd1638c25/Web.loader.js", "Build/9268c81e95b809/Web.wasm.unityweb", "LilitaOne.ttf", "NunitoBlack.ttf", "NunitoBold.ttf", "OFL-Lilita.txt", "OFL.txt", "Pins.png", "Postcards.png", "arcade.css", "arcade.js", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "release.js"];
+const PREFIX = "nearbycoder-claw-and-effect-", CACHE = PREFIX + '1f5da16db245eb60';
+const FILES = ["Build/2d86c5467c24e3/Web.loader.js", "Build/48e51c4e021716/Web.wasm.unityweb", "Build/68e255d576fe01/Web.framework.js.unityweb", "Build/aca8683119b1bc/Web.data.unityweb", "LilitaOne.ttf", "NunitoBlack.ttf", "NunitoBold.ttf", "OFL-Lilita.txt", "OFL.txt", "Pins.png", "Postcards.png", "arcade.css", "arcade.js", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "release.js"];
 /* The build script supplies CACHE and FILES for exactly this release. */
 const SCOPE = self.registration.scope;
 const keys = new Set(FILES.map(file => new URL(file, SCOPE).href));
