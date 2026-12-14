@@ -55,21 +55,26 @@ Tools/package
 Tools/check
 CLAW_ALBUM=1 Tools/check --run
 Tools/simulate --run active-609 casual-233 collector-619
+Tools/simulate --run active-2822 casual-5138 collector-1908
 ```
 
 Tests compile in a separate `Builds/Tests` player. Game releases do not include the test controller. `Tools/check` exercises the actual scene, signs off the starter duck and capybara, pushes a giant onto the pile, verifies gravity and chute catches, checks each rush, rotates toys, tests requests, reloads a saved pile and verifies the 300th unlock. It also taps the play screen and shop, buys each upgrade, checks the trade costs, switches cabinets and exercises the settings and restart prompt. Screenshots and six numbered collection sheets go to `TestData`. The rotation check turns the screen with a menu open and midway through a lift, verifies that the camera reframes, and finishes the squeeze. The separate album run opens every sticker page and all 900 colored 3D models at both 844 × 390 and 390 × 844. Truncated labels fail the test.
 
 The accelerated campaign runner uses the same claw movement, economy and physics. The active profile allows 0.95–2.25 seconds of aiming per turn and tries to time the squeeze 81% of the time. The casual profile allows 3–7.25 seconds and aims for the band 31% of the time. Both include simulated menu time. The collector uses the request feature to find all 50 toys in a cabinet before advancing.
 
+### Version 1.1.1
+
+These six simulated runs reached level 54. Each collector finished with all 300 toys. The times below include aiming and menu time, rounded to the nearest minute.
+
 | Profile | Seed | Estimated time to finish | Unique toys |
 | --- | ---: | ---: | ---: |
-| Active | 609 | 1 h 52 min | 282 |
-| Active | 155 | 1 h 58 min | 282 |
-| Active | 727 | 1 h 59 min | 282 |
-| Casual | 233 | 3 h 38 min | 284 |
-| Casual | 213 | 3 h 50 min | 282 |
-| Casual | 391 | 3 h 50 min | 282 |
-| Collector | 619 | 1 h 59 min | 300 |
-| Collector | 616 | 1 h 57 min | 300 |
+| Active | 609 | 1 h 58 min | 282 |
+| Active | 2822 | 1 h 58 min | 283 |
+| Casual | 233 | 3 h 49 min | 282 |
+| Casual | 5138 | 3 h 45 min | 282 |
+| Collector | 619 | 1 h 58 min | 300 |
+| Collector | 1908 | 1 h 57 min | 300 |
 
-These runs are tuning estimates. Timing and outcomes vary with aim, strategy, platform and the physical pile. The story clock stops at the finale. The album remains open afterward. See [the recorded runs](playtests.csv) for cabinet-by-cabinet counts and times.
+The [full results](playtests.csv) include every cabinet from 14 runs across three releases. Filter by `version`, `profile` and `seed` to follow a run. The `totalSeconds` column includes the time spent in earlier cabinets. The seed controls the simulated player’s decisions. Toys can settle differently on each run.
+
+These are pacing estimates. Real playtimes depend on aim, strategy and the pile. The story clock stops at the finale and you can keep filling the album afterward.
