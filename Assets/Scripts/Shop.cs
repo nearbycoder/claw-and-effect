@@ -20,6 +20,7 @@ namespace PlushPanic
         void Shop(bool powers)
         {
             Frame("c44a3d","ffb299","fff1d5","f6c17f");
+            if(tallMenu){TallShop(powers);return;}
             Trim(sheet,Finish.Dots,16,15,1016,167,"a8303d","e75e47",32);
             Trim(sheet,Finish.Awning,-5,-9,1058,61,"f9624c","fff2c0",32);
             ShapeAt(sheet,16,137,1016,48,"fff0d0",0);
@@ -52,6 +53,40 @@ namespace PlushPanic
             if(!powers)ClawUpgrade(worth);
             for(int i=0;i<3;i++)StockCard(i,powers,bag);
         }
+        void TallShop(bool powers)
+        {
+            Trim(sheet,Finish.Dots,16,15,672,202,"a8303d","e75e47",30);
+            Trim(sheet,Finish.Awning,-5,-9,714,61,"f9624c","fff2c0",28);
+            Pin(sheet,"keeper",0,-5,157,true,4);
+            Big(sheet,"Prize shop",153,50,235,64,44,Snow,Left,"852133");
+            var wallet=ShapeAt(sheet,393,54,195,66,Pine,34,4).rectTransform;
+            Pin(wallet,"coin",-7,-4,74);
+            Big(wallet,Money(state.coins),58,-1,120,66,34,Snow);
+            Type(sheet,"Trades never remove album stamps.",96,116,543,49,24,Paper);
+            CloseKey();
+            var choice=Trim(sheet,Finish.Inset,33,178,638,85,"e5bc8e","c69861",38);
+            for(int i=0;i<2;i++){
+                Panel target=i==1?Panel.Powers:Panel.Counter;
+                bool chosen=(i==1)==powers;
+                var tab=Box(choice,"Shop tab",6+i*315,5,312,76);
+                if(chosen)Trim(tab,Finish.Plunger,0,0,312,76,Sea,Pine,34);
+                Pin(tab,i==0?"grow":"double",9,1,69,true,-4);
+                Big(tab,i==0?"Claw upgrades":"Trade for powers",72,0,227,66,28,chosen?Snow:Cocoa);
+                Tap(tab,()=>ToPanel(target));
+            }
+            int bag=state.BagCount,worth=state.BagPrice;
+            var tote=Trim(sheet,Finish.Ticket,35,283,634,powers?186:144,"ffeb91","f7b246",24);
+            Pin(tote,"snackbag",16,powers?5:12,117,true,5);
+            Big(tote,bag==1?"1 prize":bag+" prizes",135,powers?16:25,207,50,37,Cocoa,Left);
+            Type(tote,"in your bag",137,powers?66:75,192,32,25,Ochre,Left);
+            Keycap(tote,bag>0?"Sell all   +"+Money(worth):"Bag empty",327,powers?27:36,
+                282,74,bag>0?Sea:"eed6ac",bag>0?(Action)game.Sell:null,29,bag>0?"coin":null,false,bag>0?Snow:Cocoa);
+            if(powers){
+                Rule(tote,38,118,567,"cf8b46");
+                Type(tote,"Trades use the cheapest prizes first.",22,125,590,49,25,Cocoa);
+            }else ClawUpgrade(worth);
+            for(int i=0;i<3;i++)TallStock(i,powers,bag);
+        }
         void ShopTab(RectTransform p,int i,bool current,string text,string pin,Panel target)
         {
             var tab=Box(p,text,5+i*488,4,486,67);
@@ -62,7 +97,8 @@ namespace PlushPanic
         }
         void ClawUpgrade(int worth)
         {
-            var card=Trim(sheet,Finish.Cloth,434,238,580,179,"95deca",Snow,27);
+            var card=Trim(sheet,Finish.Cloth,tallMenu?62:434,tallMenu?457:238,580,179,"95deca",Snow,27);
+            if(tallMenu)card.localScale=Vector3.one*1.075f;
             Pin(card,state.grade==Run.Grades-1?"trophy":"grow",13,3,110,true,-3);
             int g=state.grade,price=state.UpgradeCost;
             bool full=g==Run.Grades-1;
@@ -125,6 +161,38 @@ namespace PlushPanic
                 string label=rank==6?"Maxed":!canBuy?"Cabinet "+(rank+1):ok?"Upgrade   "+Money(cost):"Need "+Money(cost-state.coins)+" more";
                 Keycap(r,label,16,246,282,61,ok?Sea:Oat,ok?()=>game.Upgrade(i+1):(Action)null,25,
                     ok?"coin":rank==6?"badge":!canBuy?"ui_lock":null,false,ok?Snow:Cocoa);
+            }
+        }
+        void TallStock(int i,bool powers,int bag)
+        {
+            var r=Trim(sheet,Finish.Paper,35,(powers?490:665)+i*(powers?235:180),634,powers?220:165,
+                "fffdfa",CandyTint[i],26);
+            Trim(r,Finish.Rays,9,9,143,powers?202:147,CandyTint[i],"ffffff",19);
+            Pin(r,powers?PowerIcons[i]:ModCharms[i],2,powers?32:7,155,true,i==1?-4:5);
+            Big(r,powers?PowerNames[i]:Run.ModNames[i],166,11,powers?347:197,47,powers?35:31,CardInk[i],Left);
+            if(powers){
+                int cost=state.PowerCost(i),remain=i==0?state.magnet:i==1?state.sticky:0;
+                bool ok=bag>=cost;
+                if(remain>0)CounterPatch(r,510,12,106,44,remain+" left",CardFace[i]);
+                Type(r,PowerText[i],166,61,436,65,25,Ink,Left);
+                Type(r,ok?"Worth "+Money(state.CostOf(cost))+" coins":"Catch "+(cost-bag)+" more",
+                    163,132,171,72,23,Ink);
+                Keycap(r,"Trade "+cost+(cost==1?" prize":" prizes"),350,134,267,71,ok?Sea:Oat,
+                    ok?()=>game.Exchange(i):(Action)null,28,null,false,ok?Snow:Cocoa);
+            }else{
+                int rank=state.mods[i],cost=state.ModPrice(i);
+                bool unlocked=state.ModAccess(i),ok=unlocked&&state.coins>=cost;
+                Type(r,ModTips[i],166,54,216,77,24,Ink,Left);
+                CounterPatch(r,373,13,69,40,rank+"/6",CardFace[i]);
+                for(int n=0;n<6;n++)
+                    Trim(r,n<rank?Finish.Plunger:Finish.Inset,165+n*34,138,28,14,n<rank?CardFace[i]:"efddbe",n<rank?CardInk[i]:"dab68b",7);
+                string label=rank==6?"Maxed":!unlocked?"Cabinet "+(rank+1):ok?"Upgrade":"+"+Money(cost-state.coins)+" needed";
+                if(unlocked){
+                    Pin(r,"coin",455,16,54,false);
+                    Big(r,Money(cost),511,15,99,52,27,Cocoa);
+                }
+                Keycap(r,label,402,77,214,72,ok?Sea:Oat,ok?()=>game.Upgrade(i+1):(Action)null,
+                    26,unlocked?null:rank==6?"badge":"ui_lock",false,ok?Snow:Cocoa);
             }
         }
         void CounterPatch(RectTransform p,float x,float y,float w,float h,string label,string face)

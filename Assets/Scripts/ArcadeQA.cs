@@ -61,7 +61,7 @@ namespace PlushPanic
             Action();
             Until(Motion.Lift);
             Steps(28);
-            Capture("lift",1440,810);
+            Capture("lift",1440,810);Capture("lift-phone",780,1620);
             while(Cursor<Sweet && Phase==Motion.Lift)Steps(1);
             Action();Check(Perfect,"timed squeeze");
             Until(Motion.Aim);Steps(14);
@@ -95,6 +95,8 @@ namespace PlushPanic
         }
         void Capture(string name,int w,int h,int poster=-1)
         {
+            if(poster<0&&Menu!=Panel.None&&w>h)
+                Capture(name+"-phone",780,1620);
             var camera=cam.Lens;
             var original=camera.targetTexture;
             var rt=RenderTexture.GetTemporary(w,h,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.Default,4);

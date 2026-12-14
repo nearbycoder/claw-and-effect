@@ -26,27 +26,31 @@ namespace PlushPanic
             }
             var lens=game.Lens;
             var original=lens.targetTexture;
-            var screen=RenderTexture.GetTemporary(844,390,24,RenderTextureFormat.ARGB32);
-            try{
-                lens.targetTexture=screen;lens.aspect=844f/390;Tick(0);
-                game.Open(Panel.Album);
-                for(int id=0;id<Catalog.Count;id++){
-                    if(id%10==0){
-                        albumRoom=Catalog.Zone(id);page=(id%Catalog.Slots)/10;
-                        game.Open(Panel.Album);
-                        Tick(0);Canvas.ForceUpdateCanvases();lens.Render();CheckLabels("album "+id);
-                        yield return null;
+            for(int pass=0;pass<2;pass++){
+                int width=pass==0?844:390,height=pass==0?390:844;
+                var screen=RenderTexture.GetTemporary(width,height,24,RenderTextureFormat.ARGB32);
+                try{
+                    lens.targetTexture=screen;lens.aspect=width/(float)height;Tick(0);
+                    game.Open(Panel.Album);
+                    for(int id=0;id<Catalog.Count;id++){
+                        if(id%10==0){
+                            albumRoom=Catalog.Zone(id);page=(id%Catalog.Slots)/10;
+                            game.Open(Panel.Album);
+                            Tick(0);Canvas.ForceUpdateCanvases();lens.Render();CheckLabels("album "+id);
+                            yield return null;
+                        }
+                        inspected=id;
+                        for(dye=0;dye<3;dye++){
+                            game.Open(Panel.Inspect);
+                            Tick(0);Canvas.ForceUpdateCanvases();lens.Render();CheckLabels("toy "+id+" "+dye);
+                        }
+                        dye=2;
+                        if(id%5==4)yield return null;
                     }
-                    inspected=id;
-                    for(dye=0;dye<3;dye++){
-                        game.Open(Panel.Inspect);
-                        Tick(0);Canvas.ForceUpdateCanvases();lens.Render();CheckLabels("toy "+id+" "+dye);
-                    }
-                    if(id%5==4)yield return null;
+                    Debug.Log("QA rendered all "+Catalog.Count+" toy cards and "+(3*Catalog.Count)+" color previews at "+width+" x "+height);
+                }finally{
+                    lens.targetTexture=original;lens.ResetAspect();RenderTexture.ReleaseTemporary(screen);
                 }
-                Debug.Log("QA rendered all "+Catalog.Count+" toy cards and "+(3*Catalog.Count)+" color previews at phone size");
-            }finally{
-                lens.targetTexture=original;lens.ResetAspect();RenderTexture.ReleaseTemporary(screen);
             }
         }
         public Vector2 HudPoint(float x,float y){
@@ -64,6 +68,49 @@ namespace PlushPanic
             hud.Tick(0);Canvas.ForceUpdateCanvases();cam.Lens.Render();
             var pt=hud.HudPoint(x,y);
             Press(-1,pt);Release(-1);Steps(3);
+        }
+        void CheckRotation()
+        {
+            State.steady=false;State.assist=false;State.highAngle=false;
+            NewGame();Steps(60);
+            var lens=cam.Lens;
+            var old=lens.targetTexture;
+            var phone=RenderTexture.GetTemporary(390,844,24);
+            var wide=RenderTexture.GetTemporary(844,390,24);
+            void Display(RenderTexture target){
+                lens.targetTexture=target;lens.aspect=target.width/(float)target.height;
+                hud.Tick(0);Canvas.ForceUpdateCanvases();lens.Render();
+                if(target==wide)Check(lens.fieldOfView<40,"wide camera framing");
+                if(target==phone)Check(lens.fieldOfView>68,"portrait camera framing");
+            }
+            try{
+                Display(phone);
+                HitBoard(211,-100);
+                Check(Menu==Panel.Album,"portrait album button");
+                HitSheet(559,169);Check(hud.PageZone==2,"portrait cabinet tab");
+                HitSheet(540,1145);Check(hud.AlbumPage==4,"portrait last page");
+                HitSheet(533,1018);Check(Menu==Panel.Inspect&&viewing==149,"portrait last toy");
+                Display(wide);Check(Menu==Panel.Inspect&&viewing==149,"rotation keeps inspection");
+                HitSheet(197,718);Check(hud.AlbumPage==4&&hud.PageZone==2,"rotation keeps album page");
+                Display(phone);HitSheet(525,341);Check(hud.MissingOnly&&hud.AlbumPage==0,"portrait missing filter");
+                HitSheet(639,65);HitBoard(82,-111);Check(Menu==Panel.Counter,"portrait shop");
+                HitSheet(506,222);Check(Menu==Panel.Powers,"portrait power tab");
+                Display(wide);Check(Menu==Panel.Powers,"rotation keeps shop tab");
+                HitSheet(984,61);Steps(16);
+                Check(InPlay&&Focus!=null&&Focus.Id==0,"starter duck remains targeted");
+                HitBoard(-165,-86);Until(Motion.Lift);Steps(26);
+                int ticketCount=State.tickets;
+                float at=Cursor;
+                Display(phone);Check(Phase==Motion.Lift&&Cursor==at,"rotation keeps grip timing");
+                while(Cursor<Sweet&&Phase==Motion.Lift)Steps(1);
+                HitBoard(-170,-86);Check(Perfect,"squeeze after rotating");
+                Display(wide);Until(Motion.Aim);
+                Check(State.tickets==ticketCount&&State.BagCount==1&&State.counts[0]==1,"one charge and one duck");
+                Debug.Log("QA portrait buttons and rotation during shop, album, preview and lift passed");
+            }finally{
+                lens.targetTexture=old;lens.ResetAspect();
+                RenderTexture.ReleaseTemporary(wide);RenderTexture.ReleaseTemporary(phone);
+            }
         }
         void TestInterface()
         {
@@ -126,6 +173,7 @@ namespace PlushPanic
             Open(Panel.Confirm);HitSheet(775,683);
             Check(State.AlbumCount==0&&State.Level==1&&State.steady&&State.assist,"confirm restart and retain options");
             Debug.Log("QA HUD taps, settings, shop, trades, travel and restart passed");
+            CheckRotation();
         }
     }
 }

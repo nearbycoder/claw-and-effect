@@ -21,7 +21,7 @@ public static class CabinetBuild
         if(icon)PlayerSettings.SetIcons(NamedBuildTarget.Unknown,new[]{icon},IconKind.Any);
         PlayerSettings.companyName="Nearby Coder";
         PlayerSettings.productName=Product;
-        PlayerSettings.bundleVersion="1.1.0";
+        PlayerSettings.bundleVersion="1.1.1";
         foreach(var group in new[]{NamedBuildTarget.Standalone,NamedBuildTarget.Android,NamedBuildTarget.iOS,NamedBuildTarget.WebGL})
             PlayerSettings.SetApplicationIdentifier(group,Bundle);
         PlayerSettings.SplashScreen.show=false;
@@ -35,21 +35,21 @@ public static class CabinetBuild
         PlayerSettings.defaultInterfaceOrientation=UIOrientation.AutoRotation;
         PlayerSettings.allowedAutorotateToLandscapeLeft=true;
         PlayerSettings.allowedAutorotateToLandscapeRight=true;
-        PlayerSettings.allowedAutorotateToPortrait=false;
+        PlayerSettings.allowedAutorotateToPortrait=true;
         PlayerSettings.allowedAutorotateToPortraitUpsideDown=false;
         PlayerSettings.stripEngineCode=true;
         PlayerSettings.usePlayerLog=true;
         PlayerSettings.WebGL.compressionFormat=WebGLCompressionFormat.Gzip;
         PlayerSettings.WebGL.decompressionFallback=true;
         PlayerSettings.WebGL.dataCaching=true;
-        PlayerSettings.Android.bundleVersionCode=2;
+        PlayerSettings.Android.bundleVersionCode=3;
         PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel26;
         PlayerSettings.Android.targetSdkVersion=AndroidSdkVersions.AndroidApiLevelAuto;
         PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64|AndroidArchitecture.ARMv7;
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android,ScriptingImplementation.IL2CPP);
         PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone,ScriptingImplementation.Mono2x);
         PlayerSettings.iOS.targetOSVersionString="15.0";
-        PlayerSettings.iOS.buildNumber="2";
+        PlayerSettings.iOS.buildNumber="3";
         if(!File.Exists(Scene)){
             var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             new GameObject("Claw & Effect",typeof(Arcade));

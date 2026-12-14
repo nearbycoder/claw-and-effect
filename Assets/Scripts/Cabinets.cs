@@ -14,13 +14,15 @@ namespace PlushPanic
             Studio("Cabinet tour",state.AlbumCount+" / "+Catalog.Count+" toys    ·    Catch 18 per stop, including the giant.",
                 "pin","20647c","288da0");
             for(int i=0;i<Catalog.Rooms;i++)Destination(i);
-            if(state.won)Keycap(sheet,"See your trophy",202,687,644,71,Cherry,()=>ToPanel(Panel.Finale),32,"trophy");
-            else if(state.NextReady)Keycap(sheet,"Open "+Catalog.RoomsList[state.furthest+1],150,687,748,71,Cherry,()=>game.Upgrade(0),32,"ui_map");
+            float buttonY=tallMenu?1060:687;
+            if(state.won)Keycap(sheet,"See your trophy",tallMenu?42:202,buttonY,tallMenu?620:644,tallMenu?96:71,
+                Cherry,()=>ToPanel(Panel.Finale),32,"trophy");
+            else if(state.NextReady)Keycap(sheet,"Open "+Catalog.RoomsList[state.furthest+1],tallMenu?42:150,buttonY,tallMenu?620:748,tallMenu?96:71,Cherry,()=>game.Upgrade(0),32,"ui_map");
             else{
-                var stub=Trim(sheet,Finish.Ticket,51,685,946,74,"ffe7a0","eab574",17);
+                var stub=Trim(sheet,Finish.Ticket,tallMenu?36:51,tallMenu?1047:685,tallMenu?632:946,tallMenu?125:74,"ffe7a0","eab574",17);
                 int boss=Catalog.Star(state.furthest);
-                Icon(stub,boss,29,-7,87);
-                Big(stub,ProgressGoal(),127,4,775,63,27,Cocoa,Left);
+                Icon(stub,boss,29,tallMenu?4:-7,tallMenu?111:87);
+                Big(stub,ProgressGoal(),tallMenu?158:127,4,tallMenu?434:775,tallMenu?112:63,tallMenu?31:27,Cocoa,Left);
             }
         }
         void Destination(int i)
@@ -28,7 +30,8 @@ namespace PlushPanic
             bool open=i<=state.furthest,next=state.NextReady&&i==state.furthest+1;
             bool here=state.room==i;
             bool complete=state.RoomCount(i)==Catalog.Slots;
-            var tile=Box(sheet,Catalog.RoomsList[i],40+i%3*328,154+i/3*264,312,242);
+            var tile=Box(sheet,Catalog.RoomsList[i],tallMenu?32+i%2*328:40+i%3*328,
+                tallMenu?210+i/2*274:154+i/3*264,312,242);
             if(here||next){
                 Trim(tile,Finish.Cloth,-6,-6,324,255,"ffac32",Snow,31);
                 ShapeAt(tile,1,1,310,240,Sunny,22);

@@ -356,7 +356,9 @@ namespace PlushPanic
         }
         public void Tick(float dt)
         {
-            if(SizeChanged()){ClearPaper();BuildHud();Show(game.Menu);}
+            if(SizeChanged()){
+                game.FitCamera();ClearPaper();BuildHud();Show(game.Menu);
+            }
             ButtonTween(dt);AnimateSheet(dt);
             rewardAge+=dt;
             if(game.InPlay){

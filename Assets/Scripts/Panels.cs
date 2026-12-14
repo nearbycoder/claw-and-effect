@@ -6,7 +6,9 @@ namespace PlushPanic
 {
     public sealed partial class GameHud
     {
-        const float SheetWidth=1048,SheetHeight=794;
+        bool tallMenu;
+        float SheetWidth=>tallMenu?704:1048;
+        float SheetHeight=>tallMenu?1224:794;
         RectTransform sheet;
         const string Light="fffaec";
         public void Back()
@@ -24,8 +26,9 @@ namespace PlushPanic
             paper=Box(root,"Pause glass",0,0,W,H);
             var scrim=Trim(paper,Finish.Backdrop,-8,-8,W+16,H+16,"295268","0a1c2e",0,.81f);
             Tap(scrim,Back);
+            tallMenu=B-T>(R-L)*1.12f;
             sheet=Box(paper,next.ToString(),C-SheetWidth*.5f,Y-SheetHeight*.5f+4,SheetWidth,SheetHeight);
-            sheetScale=Mathf.Min(1,(R-L-58)/SheetWidth,(B-T-79)/SheetHeight);
+            sheetScale=Mathf.Min(tallMenu?1.34f:1,(R-L-(tallMenu?40:58))/SheetWidth,(B-T-79)/SheetHeight);
             appear=(before==next||state.steady||before==Panel.Counter&&next==Panel.Powers||
                 before==Panel.Powers&&next==Panel.Counter)?1f:0f;
             sheet.localScale=Vector3.one*sheetScale;
@@ -70,22 +73,30 @@ namespace PlushPanic
             Trim(sheet,Finish.Paper,16,17,SheetWidth-32,SheetHeight-35,paperColor,grad,36);
         }
         void Studio(string title,string subtitle,string mascot,string face,string upper,
-                    string subtitleColor=Snow,bool cash=false)
+                    string subtitleColor=Snow)
         {
+            if(tallMenu){
+                Trim(sheet,Finish.Dots,16,15,672,191,face,upper,36);
+                ShapeAt(sheet,16,165,672,45,Paper,0);
+                Trim(sheet,Finish.Tape,16,159,672,12,face,upper,0);
+                Pin(sheet,mascot,5,-25,170,true,5);
+                Big(sheet,title,173,15,410,74,50,Snow,Left,Navy);
+                Type(sheet,subtitle,178,83,414,73,25,subtitleColor,Left);
+                CloseKey();return;
+            }
             Trim(sheet,Finish.Dots,16,15,1016,151,face,upper,37);
             ShapeAt(sheet,16,125,1016,43,Paper,0);
             Trim(sheet,Finish.Tape,16,119,1016,12,face,upper,0);
             Stars(sheet,38,32,24);Shine(sheet,158,88,25);
             Pin(sheet,mascot,7,-34,179,true,5);
-            Big(sheet,title,199,16,cash?449:714,65,52,Snow,Left,Navy);
-            Type(sheet,subtitle,202,75,cash?415:725,41,24,subtitleColor,Left);
-            if(cash)Till(671,36);
-            else Stars(sheet,854,40,34);
+            Big(sheet,title,199,16,714,65,52,Snow,Left,Navy);
+            Type(sheet,subtitle,202,75,725,41,24,subtitleColor,Left);
+            Stars(sheet,854,40,34);
             CloseKey();
         }
         void CloseKey()
         {
-            var cross=Keycap(sheet,null,942,19,92,92,Cherry,Back,42,null,true);
+            var cross=Keycap(sheet,null,SheetWidth-106,19,92,92,Cherry,Back,42,null,true);
             for(int j=-1;j<=1;j+=2)
                 Tilt(ShapeAt(cross,40,15,12,50,Snow,6).rectTransform,j*45);
         }

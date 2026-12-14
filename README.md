@@ -50,6 +50,16 @@ Tap the bell by your tokens to give up to three prizes rare colors. One turns go
 
 Grip assist gives you more time and squeezes automatically if you leave it alone. Reduced motion steadies the camera. Open a toy in the album to aim at it or request it with the next refill.
 
+## On a phone
+
+Play upright or sideways. In portrait, the controls sit below the pile, the upgrade cards stack, and every pair of stickers shares a row. Turning your phone keeps your current tab, toy and grip timing.
+
+<p align="center">
+  <img src="docs/phone-shop.png" width="31%" alt="Upgrade costs and progress in the portrait prize shop">
+  <img src="docs/phone-album.png" width="31%" alt="The two-column sticker album in portrait">
+  <img src="docs/phone-viewer.png" width="31%" alt="Puddle Duck’s portrait, color stamps and trade prices">
+</p>
+
 ## Where to play
 
 - **Browser** — [GitHub Pages](https://nearbycoder.github.io/claw-and-effect/). In Download, choose **Save for offline play** to keep the game on this device.

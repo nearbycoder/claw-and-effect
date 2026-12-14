@@ -28,6 +28,9 @@ namespace PlushPanic
         public Vector2 Project(V p)=>cam.Lens.WorldToScreenPoint(p);
         public int CurrentRoom=>State.room;
         public Camera Lens=>cam.Lens;
+        // A menu stops the simulation. Reframe its live backdrop on rotation
+        // without advancing a drop, a refill or the squeeze clock.
+        public void FitCamera()=>cam.Position(0,hand,zoom,true);
         public bool HasHelp=>!State.seenStarter;
         public bool RefillBusy=>bed!=null&&!bed.Still;
 
